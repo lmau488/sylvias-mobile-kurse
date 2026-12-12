@@ -118,3 +118,42 @@ function showStatus(msg, type) {
 
   box.innerHTML = html;
 })();
+
+/* =====================================================================
+   Kommende Events – vergangene Events automatisch ausblenden.
+   Jedes Event trägt data-ende="…" (Ende des Events). Ist der Zeitpunkt
+   vorbei, wird es entfernt. Ist danach keins mehr übrig: auf events.html
+   erscheint der Hinweis „Zurzeit keine Events“, auf der Startseite
+   verschwindet der ganze Abschnitt. (Einstellen IMMER in den HTML-Dateien.)
+   ===================================================================== */
+(function () {
+  const now = Date.now();
+  document.querySelectorAll("[data-ende]").forEach(function (el) {
+    const t = Date.parse(el.getAttribute("data-ende"));
+    if (!isNaN(t) && now > t) el.remove();
+  });
+  document.querySelectorAll("[data-events-liste]").forEach(function (list) {
+    if (list.querySelector(".event")) return;
+    const section = list.closest("section");
+    if (list.getAttribute("data-wenn-leer") === "ausblenden") {
+      if (section) section.remove();
+      return;
+    }
+    const leer = section && section.querySelector("[data-events-leer]");
+    if (leer) leer.hidden = false;
+  });
+})();
+
+/* =====================================================================
+   Kontaktformular: Anmeldung zu einem Event vorausfüllen
+   (Link z. B. kontakt.html?anmeldung=Pralinenkurs%20am%2018.12.2026)
+   ===================================================================== */
+(function () {
+  const msg = document.getElementById("message");
+  if (!msg || !window.URLSearchParams) return;
+  const ev = (new URLSearchParams(window.location.search).get("anmeldung") || "").trim().slice(0, 120);
+  if (!ev) return;
+  if (!msg.value) msg.value = "Ich möchte mich anmelden für: " + ev + "\nAnzahl Personen: ";
+  const subj = document.querySelector('#kontaktForm input[name="_subject"]');
+  if (subj) subj.value = "Anmeldung: " + ev;
+})();
